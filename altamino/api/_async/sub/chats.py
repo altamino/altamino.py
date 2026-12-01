@@ -257,3 +257,17 @@ class CommunityChatsModule(AsyncBaseClass):
 		data = {"type": chatType, "inviteeUids": userIds, "title": None, "content": None,
 				"initialMessageContent": message, "timestamp": int(time() * 1000)}
 		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread", data)).json()).get("thread", {}))
+
+	async def set_view_only(self, chatId: str, enabled: bool = True) -> dict:
+		"""
+		Turn read-only mode of a chat on or off (only the host and co-hosts can write).
+		The account has to be the host or a co-host of the chat: being curator or leader
+		is not enough (the server answers ActionNotAllowed).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- enabled : True to turn it on, False to turn it off.
+		"""
+		data = {"timestamp": int(time() * 1000)}
+		action = "enable" if enabled else "disable"
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/view-only/{action}", data)).json()
