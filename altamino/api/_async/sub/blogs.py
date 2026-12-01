@@ -60,6 +60,16 @@ class CommunityBlogsModule(AsyncBaseClass):
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/blog-all?pagingType=t&size={size}")).json())["blogList"]
 		return [resp.Blog(x) for x in result]
 
+	async def get_featured_blogs(self, size: int = 25) -> list[resp.Blog]:
+		"""
+		The featured posts of the community (the ones the staff highlights, like the rules).
+
+		**Parameters**
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/feed/featured?start=0&size={size}")).json())["featuredList"]
+		return [resp.Blog(x["refObject"]) for x in result if x.get("refObject")]
+
 	async def like_blog(self, blogId: str) -> dict:
 		"""
 		Like a post, like the heart in the app.
