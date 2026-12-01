@@ -57,4 +57,4 @@ class GlobalCommunitiesModule(AsyncBaseClass):
 		**Parameters**
 		- comId : ID of the Community.
 		"""
-		return BaseObject(await (await self.req.make_async_request("POST", f"/x{comId}/s/community/leave").json()))
+		return BaseObject(await (await self.req.make_async_request("POST", f"/x{comId}/s/community/leave")).json())

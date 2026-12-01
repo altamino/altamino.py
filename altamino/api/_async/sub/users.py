@@ -67,7 +67,7 @@ class CommunityUsersModule(AsyncBaseClass):
 			- how much you want to get
 		"""
 		if type not in args.UsersTypes.all:raise exceptions.WrongType(f"type: {type} not in {args.UsersTypes.all}")
-		result = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type={type}&start={start}&size={size}")).json()["userProfileList"]
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type={type}&start={start}&size={size}")).json())["userProfileList"]
 		return [resp.UserProfile(x) for x in result]
 
 
@@ -89,5 +89,5 @@ class CommunityUsersModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		result = await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type=name&q={nickname}&start={start}&size={size}")).json()["userProfileList"]
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/user-profile?type=name&q={nickname}&start={start}&size={size}")).json())["userProfileList"]
 		return [resp.UserProfile(x) for x in result]
