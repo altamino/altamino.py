@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 class SubClient(
 	CommunityChatsModule, AltACMModule, CommunityAdminModule,
-	CommunityBlogsModule, CommunityUsersModule):
+	CommunityBlogsModule, CommunityUsersModule, CommunityModule):
 	comId: str | int | None = None
 
 	def __init__(self, client: Client, comId: str | int | None = None, aminoId: str | None = None):

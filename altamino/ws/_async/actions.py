@@ -129,3 +129,23 @@ class SocketActions:
 			}
 		}
 		await self.ws_send(req_t=306, o=data)
+
+	async def stop_typing(self, chatId: str, comId: int | None = None) -> None:
+		"""
+			end the "typing..." started with typing(). The server does not end it by
+			itself, so call it after sending the message
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+
+		data = {
+			"actions": ["Typing"],
+			"threadId": chatId,
+			"target": f"ndc://x{comId}/chat-thread/{chatId}" if comId else f"ndc://x0/chat-thread/{chatId}",
+			"params": {"threadType": 2},
+			"id": self._id_gen.next(),
+		}
+		if comId:data["ndcId"]=comId
+		await self.ws_send(req_t=306, o=data)

@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 from altamino.api.base import AsyncBaseClass
+from altamino.objects import resp
 
 
 
@@ -29,3 +30,8 @@ class GlobalUsersModule(AsyncBaseClass):
 		"""
 		return await (await self.req.make_async_request("DELETE", f"/g/s/user-profile/{userId}/member/{self.userId}")).json()
 
+	async def get_wallet_info(self) -> resp.WalletInfo:
+		"""
+		The coins of the account (the wallet is global, not per community).
+		"""
+		return resp.WalletInfo(await (await self.req.make_async_request("GET", "/g/s/wallet")).json())

@@ -7,6 +7,7 @@ from altamino.utils.generators import b64encode
 
 from typing import BinaryIO
 from mimetypes import guess_type
+from time import time
 
 
 class CommunityChatsModule(AsyncBaseClass):
@@ -191,3 +192,68 @@ class CommunityChatsModule(AsyncBaseClass):
 		"""
 		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/member?cv=1.2&type=default&start={start}&size={size}")).json())["memberList"]
 		return [resp.UserProfile(x) for x in result]
+
+	async def get_chat_messages(self, chatId: str, size: int = 25) -> list[resp.Message]:
+		"""
+		The last messages of a chat, from newest to oldest. Deleted messages show up as
+		type 100 without content (the server does not send an event when a message is deleted).
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- size : Size of the list.
+		"""
+		result = (await (await self.req.make_async_request("GET", f"/x{self.comId}/s/chat/thread/{chatId}/message?v=2&pagingType=t&size={size}")).json())["messageList"]
+		return [resp.Message(x) for x in result]
+
+	async def send_image(self, chatId: str, image: bytes, message: str | None = None, replyId: str | None = None, mentionUserIds: list | None = None, contentType: str = "image/jpeg") -> resp.Message:
+		"""
+		An image and a text in the same message.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- image : The image (bytes).
+		- message : Text under the image.
+		- replyId : ID of the message to reply to.
+		- mentionUserIds : IDs of the mentioned users.
+		- contentType : "image/jpeg", "image/png" or "image/gif".
+		"""
+		data = {
+			"type": args.MessageTypes.Text,
+			"content": message,
+			"mediaType": 100,
+			"mediaUploadValue": b64encode(image).decode(),
+			"mediaUploadValueContentType": contentType,
+			"attachedObject": None,
+		}
+		if replyId: data["replyMessageId"] = replyId
+		if mentionUserIds: data["extensions"] = {"mentionedArray": [{"uid": uid} for uid in mentionUserIds]}
+		return resp.Message(await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message", data)).json())
+
+	async def delete_message(self, chatId: str, messageId: str, asStaff: bool = False, reason: str | None = None) -> dict:
+		"""
+		Delete a message. With asStaff, the message of anyone (curator or leader only),
+		and the reason stays in the moderation log.
+
+		**Parameters**
+		- chatId : ID of the Chat.
+		- messageId : ID of the Message.
+		- asStaff : Delete it as staff.
+		- reason : Reason (only with asStaff).
+		"""
+		if not asStaff:
+			return await (await self.req.make_async_request("DELETE", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}")).json()
+		data = {"adminOpName": 102, "adminOpNote": {"content": reason}, "timestamp": int(time() * 1000)}
+		return await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread/{chatId}/message/{messageId}/admin", data)).json()
+
+	async def start_chat(self, userIds: list[str], message: str, chatType: int = 0) -> resp.Chat:
+		"""
+		Start a chat with someone, with a first message (0: private chat).
+
+		**Parameters**
+		- userIds : IDs of the invited users.
+		- message : The first message.
+		- chatType : 0 private, 1 group, 2 public.
+		"""
+		data = {"type": chatType, "inviteeUids": userIds, "title": None, "content": None,
+				"initialMessageContent": message, "timestamp": int(time() * 1000)}
+		return resp.Chat((await (await self.req.make_async_request("POST", f"/x{self.comId}/s/chat/thread", data)).json()).get("thread", {}))
