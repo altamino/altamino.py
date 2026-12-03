@@ -149,3 +149,76 @@ class SocketActions:
 		}
 		if comId:data["ndcId"]=comId
 		await self.ws_send(req_t=306, o=data)
+
+	async def start_screening_room(self, chatId: str, comId: int) -> None:
+		"""
+			start a screening room in a chat and become its presenter
+			(the one who controls the playlist with set_screening_playlist)
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=112, o={"ndcId": int(comId), "threadId": chatId, "joinRole": 1, "id": self._id_gen.next()})
+		await self.ws_send(req_t=108, o={"ndcId": int(comId), "threadId": chatId, "joinRole": 1, "channelType": 5, "id": self._id_gen.next()})
+
+
+	async def fetch_live_channel(self, chatId: str, comId: int) -> None:
+		"""
+			ask for the channel of the live room of a chat (the answer arrives as t=201)
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=200, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def set_screening_playlist(self, chatId: str, comId: int, videos: list, index: int = 0, playing: bool = True) -> None:
+		"""
+			set the playlist of the screening room (only its presenter can).
+			Every member's app plays the YouTube video by itself.
+			The server answers t=121 and sends the new playlist to the others as t=119
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+			- videos : list of (youtubeId, title)
+			- index : the video that is playing
+			- playing : False to pause it
+		"""
+		items = []
+		for videoId, title in videos:
+			url = f"ytv://{videoId}"
+			items.append({
+				"duration": 0.0,
+				"isDone": False,
+				"mediaList": [[103, url, title, None, None, {"fileName": title}]],
+				"title": title,
+				"type": 2,
+				"url": url,
+			})
+		playlist = {"currentItemIndex": index, "currentItemStatus": 2 if playing else 1, "items": items}
+		await self.ws_send(req_t=120, o={"ndcId": int(comId), "threadId": chatId, "playlist": playlist, "id": self._id_gen.next()})
+
+
+	async def get_screening_playlist(self, chatId: str, comId: int) -> None:
+		"""
+			ask for the playlist of the screening room (the answer arrives as t=119)
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=122, o={"ndcId": int(comId), "threadId": chatId, "id": self._id_gen.next()})
+
+
+	async def leave_live_chat(self, chatId: str, comId: int) -> None:
+		"""
+			leave the live room of a chat
+
+			**parameters**
+			- chatId : id of the chat
+			- comId : id of the community
+		"""
+		await self.ws_send(req_t=112, o={"ndcId": int(comId), "threadId": chatId, "joinRole": 2, "id": self._id_gen.next()})
