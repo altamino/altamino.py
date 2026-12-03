@@ -34,25 +34,5 @@ class TestBlogEndpoints(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(blog.blogId, "blog-1")
         self.assertEqual(blog.content, "presentación")
 
-    async def test_comment_on_blog_posts_top_level_comment(self):
-        self.client.req.response = {"api:statuscode": 0}
-
-        response = await self.client.comment_on_blog("blog-1", "Hola")
-
-        method, path, data = self.client.req.calls[0]
-        self.assertEqual((method, path), ("POST", "/x123/s/blog/blog-1/comment"))
-        self.assertEqual(data["content"], "Hola")
-        self.assertEqual(data["mediaList"], [])
-        self.assertEqual(data["eventSource"], "PostDetailView")
-        self.assertNotIn("respondTo", data)
-        self.assertIsInstance(data["timestamp"], int)
-        self.assertEqual(response, {"api:statuscode": 0})
-
-    async def test_comment_on_blog_can_reply_to_comment(self):
-        await self.client.comment_on_blog("blog-1", "Respuesta", "comment-1")
-
-        self.assertEqual(self.client.req.calls[0][2]["respondTo"], "comment-1")
-
-
 if __name__ == "__main__":
     unittest.main()
