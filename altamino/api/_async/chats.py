@@ -19,7 +19,7 @@ class GlobalChatsModule(AsyncBaseClass):
 		- size : Size of the list.
 
 		"""
-		result = await (await self.req.make_async_request("GET", f"/g/s/chat/thread?type=joined-me&start={start}&size={size}")).json()["threadList"]
+		result = (await (await self.req.make_async_request("GET", f"/g/s/chat/thread?type=joined-me&start={start}&size={size}")).json())["threadList"]
 		return [resp.Chat(x) for x in result]
 
 
@@ -41,7 +41,7 @@ class GlobalChatsModule(AsyncBaseClass):
 		- start : Where to start the list.
 		- size : Size of the list.
 		"""
-		result = await (await self.req.make_async_request("GET", f"/g/s/chat/thread/{chatId}/member?cv=1.2&type=default&start={start}&size={size}")).json()["memberList"]
+		result = (await (await self.req.make_async_request("GET", f"/g/s/chat/thread/{chatId}/member?cv=1.2&type=default&start={start}&size={size}")).json())["memberList"]
 		return [resp.UserProfile(x) for x in result]
 
 

@@ -98,7 +98,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		- size: int = 25
 			- how much you want to get
 		"""
-		return await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request?type=all&start={start}&size={size}")).json()["knowledgeBaseRequestList"]
+		return (await (await self.req.make_async_request("GET", f"/x{comId or self.comId}/s/knowledge-base-request?type=all&start={start}&size={size}")).json())["knowledgeBaseRequestList"]
 
 
 
@@ -131,7 +131,7 @@ class CommunityAdminModule(AsyncBaseClass):
 				break
 		else:
 			url = f"/x{comId or self.comId}/s/admin/operation?pagingType=t&size={size}"
-		return await (await self.req.make_async_request("GET", url)).json()["adminLogList"]
+		return (await (await self.req.make_async_request("GET", url)).json())["adminLogList"]
 
 	async def feature(self, days: int = args.FeatureDays.ONE_DAY, userId: str | None = None, chatId: str | None = None, blogId: str | None = None, wikiId: str | None = None, comId: str | int | None = None):
 		"""
@@ -157,26 +157,27 @@ class CommunityAdminModule(AsyncBaseClass):
 				3: 259200,
 			}
 		}
-		if days not in times[chatId].keys(): raise exceptions.WrongType(days)
+		tipo = "chatId" if chatId else "ect"
+		if days not in times[tipo].keys(): raise exceptions.WrongType(days)
 
 		data = {
 			"adminOpName": 114,
 			"adminOpValue": {
-				"featuredDuration": times["chatId" if chatId else "ect"][days]
+				"featuredDuration": times[tipo][days]
 			}
 		}
 
 		if userId:
-			data["adminOpValue"] = {"featuredType": 4}
+			data["adminOpValue"]["featuredType"] = 4
 			url = f"/x{comId or self.comId}/s/user-profile/{userId}/admin"
 		elif blogId:
-			data["adminOpValue"] = {"featuredType": 1}
+			data["adminOpValue"]["featuredType"] = 1
 			url = f"/x{comId or self.comId}/s/blog/{blogId}/admin"
 		elif wikiId:
-			data["adminOpValue"] = {"featuredType": 1}
+			data["adminOpValue"]["featuredType"] = 1
 			url = f"/x{comId or self.comId}/s/item/{wikiId}/admin"
 		elif chatId:
-			data["adminOpValue"] = {"featuredType": 5}
+			data["adminOpValue"]["featuredType"] = 5
 			url = f"/x{comId or self.comId}/s/chat/thread/{chatId}/admin"
 		else: raise exceptions.SpecifyType
 
@@ -378,7 +379,7 @@ class CommunityAdminModule(AsyncBaseClass):
 		"""
 
 		times = {
-			1: 86400,
+			1: 3600,
 			2: 10800,
 			3: 21600,
 			4: 43200,

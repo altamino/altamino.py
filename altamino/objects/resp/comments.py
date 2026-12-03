@@ -3,6 +3,8 @@ from .user import UserProfile
 
 class Comment:
     def __init__(self, data: dict):
+        #the raw comment, like the other response objects
+        self.data = data
         self.votesSum = data.get("votesSum")
         self.votedValue = data.get("votedValue")
         self.mediaList = data.get("mediaList")

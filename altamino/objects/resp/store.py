@@ -45,8 +45,9 @@ class WalletInfo(BaseObject):
 
         super().__init__(data)
 
-        wallet: dict = data.get("wallet", {})
-        self.newUserCoupon: Coupon = Coupon(wallet.get("newUserCoupon", {}))
+        #the server sends "newUserCoupon": null when the account has no coupon
+        wallet: dict = data.get("wallet") or {}
+        self.newUserCoupon: Coupon = Coupon(wallet.get("newUserCoupon") or {})
         self.adsEnabled: bool | None = wallet.get("adsEnabled")
         self.adsFlags: int | None = wallet.get("adsFlags")
         self.adsVideoStats: str | None = wallet.get("adsVideoStats")
